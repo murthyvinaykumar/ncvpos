@@ -122,6 +122,18 @@ function Settings({ biz, reload }) {
     <button className="btn" onClick={async () => { await api("settings", "PUT", b); reload(); }}>Save details</button></div>;
 }
 
+const IC = {
+  Billing: "M4 4h16v16l-3-2-2.5 2L12 18l-2.5 2L7 18l-3 2zM8 9h8M8 13h5",
+  KOT: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  Dashboard: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
+  Menu: "M6 2v7c0 1.1.9 2 2 2h1a2 2 0 0 0 2-2V2M9 2v20M18 22V2c-2 1-3 4-3 8 0 2 1 3 3 3",
+  Inventory: "M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v9",
+  Customers: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+  Reports: "M3 3v18h18M7 15l4-4 3 3 5-6",
+  Staff: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  Settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+};
+const Icon = ({ d, className = "" }) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={"shrink-0 " + className}><path d={d} /></svg>;
 const TABS = ["Billing", "KOT", "Dashboard", "Menu", "Inventory", "Customers", "Reports", "Staff", "Settings"];
 export default function App() {
   const [tab, setTab] = useState("Billing"), [d, setD] = useState(null), [err, setErr] = useState(""), [open, setOpen] = useState(true);
@@ -136,13 +148,15 @@ export default function App() {
   const { menu, customers, inventory, staff, orders, biz } = d, pending = orders.filter(o => o.status !== "served").length;
   return <div className="min-h-screen md:flex">
     {open && <div className="fixed inset-0 z-40 bg-black/50 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
-    <aside className={`bg-navy text-white fixed inset-y-0 left-0 z-50 w-56 overflow-hidden shrink-0 transition-all duration-300 md:sticky md:top-0 md:h-screen md:z-auto ${open ? "translate-x-0 md:w-56" : "-translate-x-full md:translate-x-0 md:w-0"}`}>
-      <div className="w-56 h-full flex flex-col overflow-y-auto">
-        <img src={biz.logo} alt={biz.name} className="w-full object-cover" />
-        <nav className="flex flex-col gap-1 p-3">{TABS.map(t => <button key={t} onClick={() => { setTab(t); if (window.innerWidth < 768) setOpen(false); }} className={`text-left rounded-lg px-3 py-2 text-sm whitespace-nowrap ${tab === t ? "bg-flame text-white" : "text-ice hover:bg-white/10"}`}>{t}{t === "KOT" && pending > 0 && <span className="ml-2 bg-white text-navy rounded-full px-1.5 text-xs">{pending}</span>}</button>)}</nav>
+    <aside className={`bg-gradient-to-b from-white to-mist border-r border-ice text-navy fixed inset-y-0 left-0 z-50 w-64 overflow-hidden shrink-0 transition-all duration-300 md:sticky md:top-0 md:h-screen md:z-auto ${open ? "translate-x-0 md:w-64" : "-translate-x-full md:translate-x-0 md:w-0 md:border-r-0"}`}>
+      <div className="w-64 h-full flex flex-col overflow-y-auto">
+        <div className="flex items-center justify-between gap-2 p-3">
+          <img src={biz.logo} alt={biz.name} className="h-12 rounded-lg object-cover min-w-0" />
+          <button onClick={toggle} title="Close navigation" aria-label="Close navigation" className="p-2 rounded-lg text-navy/70 hover:bg-navy/5 shrink-0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 9l-3 3 3 3" /></svg></button></div>
+        <nav className="flex flex-col gap-1 px-3 pb-3">{TABS.map(t => <button key={t} onClick={() => { setTab(t); if (window.innerWidth < 768) setOpen(false); }} className={`flex items-center gap-3 text-left rounded-xl px-3 py-2.5 text-[15px] whitespace-nowrap ${tab === t ? "bg-navy/10 font-semibold" : "text-navy/70 hover:bg-navy/5"}`}><Icon d={IC[t]} className={tab === t ? "text-flame" : ""} />{t}{t === "KOT" && pending > 0 && <span className="ml-auto bg-flame text-white rounded-full px-1.5 text-xs">{pending}</span>}</button>)}</nav>
       </div></aside>
     <main className="flex-1 p-4 md:p-6 min-w-0"><div className="flex items-center gap-3 mb-4">
-      <button onClick={toggle} aria-label={open ? "Collapse sidebar" : "Expand sidebar"} aria-expanded={open} className="btn2 !p-2 shrink-0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+      {!open && <button onClick={toggle} title="Open navigation" aria-label="Open navigation" className="btn2 !p-2 shrink-0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>}
       <h1 className="text-xl font-semibold">{tab}</h1></div>
       {tab === "Billing" && <Pos menu={menu} customers={customers} biz={biz} reload={load} />}
       {tab === "KOT" && <Kot orders={orders} reload={load} />}
