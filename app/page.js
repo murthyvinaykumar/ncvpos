@@ -113,10 +113,21 @@ function Reports({ orders }) {
     <div className="card overflow-x-auto"><table className="w-full text-sm"><thead><tr><th>Item</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>{Object.entries(items).sort((a, b) => b[1][1] - a[1][1]).map(([n, [q, v]]) => <tr key={n}><td>{n}</td><td>{q}</td><td>{money(v)}</td></tr>)}</tbody></table></div></div>;
 }
 
+const DEFAULT_LOGO = "/tyndal-logo.jpeg";
+const toLogo = file => new Promise((ok, no) => {
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { const k = Math.min(1, 480 / im.width), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    ok(/png|svg|webp|gif/.test(file.type) ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.9)); };
+  im.onerror = () => no(new Error("Could not read that image")); im.src = url; });
 function Settings({ biz, reload }) {
   const [b, setB] = useState(biz), set = (k, v) => setB({ ...b, [k]: v });
   const L = (l, k, t = "text") => <label className="text-sm block">{l}<input className="inp w-full mt-1" type={t} value={b[k] ?? ""} onChange={e => set(k, t === "number" ? +e.target.value : e.target.value)} /></label>;
-  return <div className="card p-5 max-w-xl space-y-3"><img src={b.logo} alt="" className="h-16 rounded-lg" />{L("Business name", "name")}{L("Tagline", "tagline")}{L("Address", "address")}{L("Phone", "phone")}{L("GSTIN", "gstin")}{L("GST %", "gst", "number")}{L("Bill footer", "footer")}
+  return <div className="card p-5 max-w-xl space-y-3"><div className="flex items-center gap-4"><img src={b.logo} alt="" className="h-16 max-w-[12rem] object-contain rounded-lg" />
+    <div className="space-y-1"><label className="btn2 inline-block cursor-pointer">Change logo<input type="file" accept="image/*" className="hidden" onChange={async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      try { const logo = await toLogo(f); setB({ ...b, logo }); await api("settings", "PUT", { id: b.id, logo }); reload(); } catch (x) { alert(x.message); } }} /></label>
+      {b.logo !== DEFAULT_LOGO && <button className="text-xs text-navy/60 underline block" onClick={async () => { setB({ ...b, logo: DEFAULT_LOGO }); await api("settings", "PUT", { id: b.id, logo: DEFAULT_LOGO }); reload(); }}>Reset to default</button>}
+      <p className="text-xs text-navy/50">PNG, JPG, SVG or WebP. Saved instantly.</p></div></div>{L("Business name", "name")}{L("Tagline", "tagline")}{L("Address", "address")}{L("Phone", "phone")}{L("GSTIN", "gstin")}{L("GST %", "gst", "number")}{L("Bill footer", "footer")}
     <div className="grid grid-cols-2 gap-3"><label className="text-sm">Earn 1 point per ₹<input className="inp w-full mt-1" type="number" value={b.loyalty.earn} onChange={e => set("loyalty", { ...b.loyalty, earn: +e.target.value })} /></label>
       <label className="text-sm">1 point worth ₹<input className="inp w-full mt-1" type="number" value={b.loyalty.redeemValue} onChange={e => set("loyalty", { ...b.loyalty, redeemValue: +e.target.value })} /></label></div>
     <button className="btn" onClick={async () => { await api("settings", "PUT", b); reload(); }}>Save details</button></div>;
@@ -151,7 +162,7 @@ export default function App() {
     <aside className={`bg-gradient-to-b from-white to-mist border-r border-ice text-navy fixed inset-y-0 left-0 z-50 w-64 overflow-hidden shrink-0 transition-all duration-300 md:sticky md:top-0 md:h-screen md:z-auto ${open ? "translate-x-0 md:w-64" : "-translate-x-full md:translate-x-0 md:w-0 md:border-r-0"}`}>
       <div className="w-64 h-full flex flex-col overflow-y-auto">
         <div className="flex items-center justify-between gap-2 p-3">
-          <img src={biz.logo} alt={biz.name} className="h-12 rounded-lg object-cover min-w-0" />
+          <img src={biz.logo} alt={biz.name} className="h-12 max-w-[10.5rem] rounded-lg object-contain min-w-0" />
           <button onClick={toggle} title="Close navigation" aria-label="Close navigation" className="p-2 rounded-lg text-navy/70 hover:bg-navy/5 shrink-0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18M15 9l-3 3 3 3" /></svg></button></div>
         <nav className="flex flex-col gap-1 px-3 pb-3">{TABS.map(t => <button key={t} onClick={() => { setTab(t); if (window.innerWidth < 768) setOpen(false); }} className={`flex items-center gap-3 text-left rounded-xl px-3 py-2.5 text-[15px] whitespace-nowrap ${tab === t ? "bg-navy/10 font-semibold" : "text-navy/70 hover:bg-navy/5"}`}><Icon d={IC[t]} className={tab === t ? "text-flame" : ""} />{t}{t === "KOT" && pending > 0 && <span className="ml-auto bg-flame text-white rounded-full px-1.5 text-xs">{pending}</span>}</button>)}</nav>
       </div></aside>
